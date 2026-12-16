@@ -29,6 +29,19 @@ const eventSchema = z.object({
     .array(z.string().regex(/^(RRULE|EXDATE)[:;]/).max(2000))
     .max(2)
     .optional(),
+  reminders: z
+    .strictObject({
+      useDefault: z.literal(false),
+      overrides: z
+        .array(
+          z.strictObject({
+            method: z.literal("popup"),
+            minutes: z.number().int().min(0).max(40320),
+          })
+        )
+        .max(1),
+    })
+    .optional(),
 })
 
 const bodySchema = z.object({

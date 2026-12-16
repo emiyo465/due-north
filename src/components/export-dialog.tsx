@@ -20,6 +20,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   buildCalendarEntries,
   collectExportEvents,
@@ -67,6 +69,13 @@ const TARGETS = [
   },
 ]
 
+const REMINDERS = [
+  { value: 0, label: "No reminder" },
+  { value: 1, label: "1 day before" },
+  { value: 3, label: "3 days before" },
+  { value: 7, label: "1 week before" },
+]
+
 type DownloadTarget = Omit<(typeof TARGETS)[number], "icon">
 
 interface GoogleStatus {
@@ -107,6 +116,7 @@ export function ExportDialog({ files, missingSources }: ExportDialogProps) {
   const [busy, setBusy] = useState<"signing-in" | "exporting" | null>(null)
   const signInAbort = useRef<AbortController | null>(null)
   const [allDayDeadlines, setAllDayDeadlines] = useState(true)
+  const [reminderDays, setReminderDays] = useState(0)
   const [includeClasses, setIncludeClasses] = useState(false)
   const [includeDetails, setIncludeDetails] = useState(true)
   // Only the end dates the user changed; the rest come from defaultClassEnd.
@@ -138,7 +148,7 @@ export function ExportDialog({ files, missingSources }: ExportDialogProps) {
           : []
       )
     : []
-  const icsOptions: IcsOptions = { allDayDeadlines, classes }
+  const icsOptions: IcsOptions = { allDayDeadlines, classes, reminderDays }
   const withClasses = (calendar: boolean) =>
     calendar && classes.length > 0
       ? ` and class times for ${classes.length} ${classes.length === 1 ? "course" : "courses"}`
@@ -279,6 +289,22 @@ export function ExportDialog({ files, missingSources }: ExportDialogProps) {
               </span>
             </span>
           </label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="reminder-days">Remind me</Label>
+            <Select items={REMINDERS} value={reminderDays} onValueChange={(v) => v !== null && setReminderDays(v)}>
+              <SelectTrigger id="reminder-days" className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {REMINDERS.map((r) => (
+                  <SelectItem key={r.value} value={r.value}>
+                    {r.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="text-muted-foreground">All-day events remind you at 9 AM.</span>
+          </div>
           <label className="flex items-start gap-2">
             <input
               type="checkbox"

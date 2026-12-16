@@ -74,6 +74,15 @@ export function RemovedEventRow({ event, onUndo }: { event: PlannerEvent; onUndo
   )
 }
 
+export function TypeBadge({ type }: { type: EventType }) {
+  return (
+    <Badge variant="outline" className="type-badge" style={typeColor(type)}>
+      <span className="size-1.5 rounded-full bg-(--type)" aria-hidden />
+      {EVENT_TYPE_LABELS[type]}
+    </Badge>
+  )
+}
+
 function EventView({
   event,
   sourceMissing,
@@ -101,10 +110,7 @@ function EventView({
           {label}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="type-badge" style={typeColor(event.type)}>
-            <span className="size-1.5 rounded-full bg-(--type)" aria-hidden />
-            {EVENT_TYPE_LABELS[event.type]}
-          </Badge>
+          <TypeBadge type={event.type} />
           {event.page !== null ? (
             <button
               type="button"

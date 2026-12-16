@@ -9,6 +9,7 @@ export interface GoogleEvent {
   start: GoogleTime
   end: GoogleTime
   recurrence?: string[]
+  reminders?: { useDefault: false; overrides: { method: "popup"; minutes: number }[] }
 }
 
 export type GoogleTime = { date: string } | { dateTime: string; timeZone: string }
@@ -30,6 +31,12 @@ export function toGoogleEvents(entries: CalendarEntry[], timeZone: string): Goog
     }
     if (entry.description) event.description = entry.description
     if (entry.location) event.location = entry.location
+    if (entry.reminderMinutes !== undefined) {
+      event.reminders = {
+        useDefault: false,
+        overrides: [{ method: "popup", minutes: entry.reminderMinutes }],
+      }
+    }
     if (entry.repeat) {
       const { days, until, skip } = entry.repeat
       // RFC 5545 wants UNTIL in UTC when the start has a time zone; the end of

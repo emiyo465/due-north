@@ -159,6 +159,32 @@ describe("toIcs with all-day deadlines", () => {
   })
 })
 
+describe("toIcs reminders", () => {
+  it("adds no alarm by default", () => {
+    expect(toIcs([dated()])).not.toContain("VALARM")
+  })
+
+  it("reminds a timed event the given days before its start", () => {
+    const ics = toIcs([dated({ type: "exam", time: "13:30" })], { reminderDays: 1 })
+    expect(icsField(ics, "TRIGGER")).toBe("-PT1440M")
+    expect(ics).toContain("ACTION:DISPLAY")
+  })
+
+  it("reminds an all-day event at 9 AM", () => {
+    expect(icsField(toIcs([dated()], { reminderDays: 3 }), "TRIGGER")).toBe("-PT3780M")
+  })
+
+  it("gives class meetings no reminder", () => {
+    const schedule: ClassSchedule = {
+      meetings: [{ label: null, days: ["TU"], start: "13:30", end: "14:45", location: null }],
+      last_day: "2026-12-03",
+      no_class_dates: [],
+    }
+    const classes = [{ course: "CS 340", schedule, firstDay: "2026-09-07", lastDay: "2026-12-03" }]
+    expect(toIcs([], { classes, reminderDays: 1 })).not.toContain("VALARM")
+  })
+})
+
 describe("toIcs with class meetings", () => {
   const schedule: ClassSchedule = {
     meetings: [

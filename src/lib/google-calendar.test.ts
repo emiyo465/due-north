@@ -53,6 +53,15 @@ describe("toGoogleEvents", () => {
     expect(event.description).toContain("Due 11:59 PM")
   })
 
+  it("sets a popup reminder only when asked", () => {
+    expect(google([dated()])[0].reminders).toBeUndefined()
+    const [event] = google([dated()], { reminderDays: 1 })
+    expect(event.reminders).toEqual({
+      useDefault: false,
+      overrides: [{ method: "popup", minutes: 1440 - 540 }],
+    })
+  })
+
   it("repeats classes weekly with a UTC end and skipped days in the zone", () => {
     const schedule: ClassSchedule = {
       meetings: [{ label: null, days: ["TU", "TH"], start: "13:30", end: "14:45", location: "MSB 1.04" }],

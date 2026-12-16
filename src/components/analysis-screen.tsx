@@ -4,16 +4,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, CircleAlert, LoaderCircle, RotateCw } from "lucide-react"
+import { ArrowLeft, CalendarRange, CircleAlert, LoaderCircle, RotateCw } from "lucide-react"
 import { CourseInfoSection } from "@/components/course-info"
 import { EventList } from "@/components/event-list"
 import { ExportDialog } from "@/components/export-dialog"
+import { SemesterView } from "@/components/semester-view"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { usePlanner } from "@/lib/planner-store"
 import { COURSE_FIELDS, courseFieldId, type SyllabusFile } from "@/lib/types"
 import type { HighlightSource } from "@/components/pdf-viewer"
+
+// Not a file id, so it can't collide with a tab.
+const ALL_COURSES = "all-courses"
 
 export function AnalysisScreen() {
   const router = useRouter()
@@ -35,6 +39,11 @@ export function AnalysisScreen() {
 
   if (!active) return null
 
+  const multi = files.length > 1
+  const tabValue = activeId === ALL_COURSES && multi ? ALL_COURSES : active.id
+  // Export comes after reviewing, so it sits at the end of each tab.
+  const exportFooter = <ExportDialog files={files} missingSources={missingSources} />
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
       <header className="flex flex-wrap items-center gap-3">
@@ -51,9 +60,9 @@ export function AnalysisScreen() {
         <ThemeToggle className="ml-auto" />
       </header>
 
-      <Tabs value={active.id} onValueChange={(value) => setActiveId(value)}>
+      <Tabs value={tabValue} onValueChange={(value) => setActiveId(value)}>
         {/* With many syllabi the tabs wrap onto more rows rather than scroll. */}
-        {files.length > 1 && (
+        {multi && (
           <TabsList className="max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto">
             {files.map((f) => (
               <TabsTrigger key={f.id} value={f.id} className="h-7 flex-none">
@@ -62,6 +71,10 @@ export function AnalysisScreen() {
                 <span className="max-w-48 truncate">{f.course?.name?.value ?? f.file.name}</span>
               </TabsTrigger>
             ))}
+            <TabsTrigger value={ALL_COURSES} className="h-7 flex-none">
+              <CalendarRange />
+              All courses
+            </TabsTrigger>
           </TabsList>
         )}
         {/* Kept mounted so every tab's quotes get checked, not just the tabs opened. */}
@@ -71,11 +84,24 @@ export function AnalysisScreen() {
               file={f}
               missingSources={missingSources[f.id]}
               onMissingSourcesChange={handleMissingSources}
-              // Export comes after reviewing, so it sits at the end of the list.
-              footer={<ExportDialog files={files} missingSources={missingSources} />}
+              footer={exportFooter}
             />
           </TabsContent>
         ))}
+        {multi && (
+          <TabsContent value={ALL_COURSES}>
+            <div className="flex flex-col gap-3">
+              <SemesterView
+                files={files}
+                onOpenCourse={(id) => {
+                  setActiveId(id)
+                  window.scrollTo(0, 0)
+                }}
+              />
+              <div className="pt-3">{exportFooter}</div>
+            </div>
+          </TabsContent>
+        )}
       </Tabs>
     </main>
   )

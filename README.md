@@ -26,6 +26,7 @@ At the start of every semester, students go through the tedious process of readi
    - **Class info** lists the course name, instructor, meeting times, office location, and office hours. You can edit, remove, or add any of them.
    - **Key dates** lists every deadline, color-coded by type (exam, quiz, project, paper, homework, other). Select one to jump to the highlighted spot in the PDF.
    - Dates the app is less sure of are marked **Verify**. Check them against the highlight, then mark them verified or edit them. You can also delete dates or add ones it missed.
+   - With two or more syllabi, the **All courses** tab puts every date on one week-by-week timeline and marks your busy weeks.
 4. **Export.** Click **Export dates** at the end of the list and pick where they should go.
 
 ## Export options
@@ -37,9 +38,10 @@ At the start of every semester, students go through the tedious process of readi
 | **Calendar file (.ics)** | The same file, for Outlook or any other calendar app. |
 | **Plaintext** | A .txt list of your dates, for notes apps or anywhere else. |
 
-The calendar exports have two options:
+The calendar exports have three options:
 
 - **Show deadlines as all-day events** (on by default). Deadlines sit at the top of the day, with the due time in the notes. Exams and quizzes keep their times.
+- **Remind me** (off by default). Adds a reminder 1 day, 3 days, or 1 week before each date. All-day events remind you at 9 AM.
 - **Include class meeting times** (off by default). Adds each course's weekly classes as repeating events through the last day of class, skipping days off. You can change the end date and add the instructor and office hours to each class's notes.
 
 Dates with no day (for example "TBD") are left out, and the export screen tells you how many.

@@ -32,6 +32,8 @@ export interface IcsOptions {
   /** Show deadlines in the calendar's all-day row. Exams and quizzes stay timed. */
   allDayDeadlines?: boolean
   classes?: ClassExport[]
+  /** Days before each syllabus event to remind. Class meetings get none. */
+  reminderDays?: number
 }
 
 // A code with colons of its own, such as "07:081:221" or "ART:2210".
@@ -78,6 +80,8 @@ export interface CalendarEntry {
   start: CalendarTime
   /** Exclusive for whole days, so a one-day event ends the next day. */
   end: CalendarTime
+  /** Minutes before the start to remind. */
+  reminderMinutes?: number
   /** Weekly repeats for class meetings, kept in wall-clock time. */
   repeat?: {
     days: Weekday[]
@@ -140,12 +144,16 @@ function meetingEntry(
 /** Every event and weekly class meeting to put in a calendar. */
 export function buildCalendarEntries(
   events: ExportEvent[],
-  { allDayDeadlines = false, classes = [] }: IcsOptions = {}
+  { allDayDeadlines = false, classes = [], reminderDays = 0 }: IcsOptions = {}
 ) {
   const entries = events.map(({ course, event }): CalendarEntry => {
     const allDay = allDayDeadlines && !STARTS_AT_TIME.includes(event.type)
+    const span = eventSpan(event, allDay)
+    // A whole-day event starts at midnight; shift 9 hours back so it fires at 9 AM.
+    const reminderMinutes = reminderDays * 1440 - ("date" in span.start ? 540 : 0)
     return {
-      ...eventSpan(event, allDay),
+      ...span,
+      ...(reminderDays > 0 && { reminderMinutes }),
       uid: event.id,
       title: `${course}: ${event.title}`,
       description: [
@@ -192,6 +200,15 @@ function toIcsAttributes(entry: CalendarEntry): EventAttributes {
   if (entry.uid) attributes.uid = entry.uid
   if (entry.description) attributes.description = entry.description
   if (entry.location) attributes.location = entry.location
+  if (entry.reminderMinutes !== undefined) {
+    attributes.alarms = [
+      {
+        action: "display",
+        description: entry.title,
+        trigger: { minutes: entry.reminderMinutes, before: true },
+      },
+    ]
+  }
   if (entry.repeat) {
     // Written as wall-clock time with no zone: a recurrence stored in UTC would
     // shift an hour when daylight saving changes partway through the term.
